@@ -1,0 +1,38 @@
+{
+  "name": "@pajis/api",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/main.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^10.3.10",
+    "@nestjs/core": "^10.3.10",
+    "@nestjs/platform-express": "^10.3.10",
+    "@pajis/database": "workspace:*",
+    "@prisma/client": "^5.17.0",
+    "braintree": "^3.33.1",
+    "bullmq": "^5.6.0",
+    "express": "^4.18.2",
+    "ioredis": "^5.4.1",
+    "jose": "^5.3.0",
+    "nodemailer": "^6.9.13",
+    "pdfkit": "^0.13.0",
+    "reflect-metadata": "^0.1.13",
+    "rxjs": "^7.8.1",
+    "stripe": "^16.1.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/braintree": "^3.4.0",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.12.7",
+    "@types/nodemailer": "^6.4.14",
+    "@types/pdfkit": "^0.12.12",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.4.0"
+  }
+}

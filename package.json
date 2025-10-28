@@ -1,0 +1,22 @@
+{
+  "name": "pajis-kitchen",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@8",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "db:generate": "npx pnpm --filter @pajis/database prisma generate",
+    "db:push": "npx pnpm --filter @pajis/database prisma db push",
+    "db:migrate": "npx pnpm --filter @pajis/database prisma migrate dev",
+    "db:seed": "npx pnpm --filter @pajis/database ts-node prisma/seed.ts",
+    "api:dev": "cd apps/api && npm run dev",
+    "api:build": "cd apps/api && npm run build",
+    "api:start": "cd apps/api && npm run start",
+    "web:dev": "cd apps/web && npm run dev",
+    "web:build": "cd apps/web && npm run build",
+    "web:start": "cd apps/web && npm run start"
+  }
+}

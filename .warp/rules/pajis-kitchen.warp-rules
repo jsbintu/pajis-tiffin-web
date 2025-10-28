@@ -1,0 +1,222 @@
+# Warp Terminal AI Rules for Pajis Kitchen
+# Tiffin Service Platform - Full Stack Monorepo
+
+## Project Overview
+PROJECT_NAME: "Pajis Kitchen"
+PROJECT_TYPE: "Tiffin Service Platform (Meal Delivery/Subscription)"
+BUSINESS_LOCATION: "Canada (CAD)"
+TARGET_USERS: ["Customers", "Kitchen Staff", "Delivery Personnel", "Admins"]
+
+## Tech Stack Configuration
+MONOREPO_STRUCTURE: "Turborepo"
+FRONTEND_WEB: "Next.js 14 App Router + TypeScript + Tailwind + Shadcn/ui"
+MOBILE_APP: "React Native + Expo + NativeWind"
+BACKEND_API: "NestJS + tRPC + GraphQL + Socket.io"
+DATABASE: "PostgreSQL + Prisma ORM"
+CACHE_QUEUE: "Redis + BullMQ"
+AUTH: "NextAuth.js + JWT + OAuth (Google/GitHub)"
+PAYMENTS: "Stripe + Interac e-Transfer"
+REAL_TIME: "Socket.io for order tracking and notifications"
+STATE_MANAGEMENT: "Zustand + React Query (TanStack Query)"
+TESTING: "Jest + React Testing Library + Playwright E2E"
+DEPLOYMENT: "Vercel (Web) + Expo EAS Build (Mobile) + Railway/AWS (API)"
+
+## Business Domain Rules
+CORE_ENTITIES: ["User", "Meal", "Subscription", "Order", "Delivery", "Payment"]
+SUBSCRIPTION_OFFERINGS:
+  PLAN_DURATIONS: ["Weekly", "Monthly"]
+  FAMILY_SIZES: ["Single", "Couple", "Family"]
+  SERVING_SIZES: ["Regular", "Large"]
+  DIETS: ["VEG", "NON_VEG"]
+  DEFAULT_INCLUSIONS: { RAITA_INCLUDED: true }
+  ADDONS:
+    - KEY: "saturday_delivery"
+      DESCRIPTION: "Include Saturday deliveries in the plan"
+      PRICE_HINT_CAD: { Single: 7, Couple: 12, Family: 18 }
+    - KEY: "sweet_dish"
+      DESCRIPTION: "Add a sweet dish per delivery day"
+      UNIT: "per_delivery_day"
+      PRICE_HINT_CAD: 2.5
+    - KEY: "extra_rice"
+      DESCRIPTION: "Extra 1 rice portion per meal"
+      UNIT: "per_meal"
+      PRICE_HINT_CAD: 2
+    - KEY: "extra_rotis"
+      DESCRIPTION: "Extra 2 rotis per meal"
+      UNIT: "per_meal"
+      PRICE_HINT_CAD: 1.5
+  SERVING_DEFINITIONS:
+    Regular: { ROTIS: 5, RICE_GRAMS: 200, MAINS_TOTAL_OZ: 24, RAITA_OZ: 4 }
+    Large:   { ROTIS: 7, RICE_GRAMS: 300, MAINS_TOTAL_OZ: 32, RAITA_OZ: 4 }
+MEAL_CATEGORIES: ["Vegetarian", "Vegan", "Non-Vegetarian", "Gluten-Free", "Diabetic-Friendly"]
+ORDER_STATES: ["Pending", "Confirmed", "Preparing", "Ready", "Out for Delivery", "Delivered", "Cancelled"]
+PAYMENT_METHODS: ["Stripe Credit Card", "Interac e-Transfer", "Test Gateway"]
+USER_ROLES: ["Customer", "Kitchen Staff", "Delivery", "Admin"]
+
+## Coding Standards
+LANGUAGE: "TypeScript 5.x (Strict Mode)"
+COMPONENT_STYLE: "Functional Components with React Hooks"
+NAMING_CONVENTIONS:
+  - Components: "PascalCase"
+  - Files: "kebab-case"
+  - Functions: "camelCase" 
+  - Constants: "SCREAMING_SNAKE_CASE"
+  - Types: "TPascalCase"
+  - Interfaces: "IPascalCase"
+ERROR_HANDLING: "Error boundaries + try-catch blocks"
+VALIDATION: "Zod schemas for all inputs and API endpoints"
+ACCESSIBILITY: "WCAG 2.1 AA compliance"
+PERFORMANCE: "Core Web Vitals optimization"
+
+## AI Development Instructions
+AUTO_IMPLEMENT: 
+  - "Structured logging with Winston"
+  - "Rate limiting on all public APIs"
+  - "Caching with Redis where beneficial"
+  - "Performance monitoring with Sentry"
+  - "Feature flags for gradual rollouts"
+
+TEST_STRATEGY: "Test-Driven Development (TDD)"
+SECURITY_PRACTICES: "OWASP Top 10 protection"
+CODE_QUALITY: "ESLint + Prettier + Husky pre-commit hooks"
+DOCUMENTATION: "Auto-generate API docs + Component Storybook"
+
+## Forbidden Practices
+NEVER_ALLOW:
+  - "any type without explicit comment"
+  - "console.log in production builds"
+  - "Hardcoded secrets or API keys"
+  - "Inline styles (use Tailwind classes)"
+  - "localStorage without error handling"
+  - "Unhandled Promise rejections"
+  - "Direct database queries (use Prisma only)"
+  - "Missing form validation"
+
+## Business Logic Requirements
+MEAL_MANAGEMENT:
+  - "Dynamic pricing based on ingredients and portions"
+  - "Inventory tracking for meal ingredients"
+  - "Nutritional information display"
+  - "Allergen warnings and dietary labels"
+
+SUBSCRIPTION_LOGIC:
+  - "Flexible subscription pausing/resuming"
+  - "Prorated billing for mid-cycle changes"
+  - "Automatic renewal with payment retries"
+  - "Customizable meal preferences per subscription"
+
+ORDER_WORKFLOW:
+  - "Real-time order status updates"
+  - "GPS tracking for deliveries"
+  - "Customer notification system (SMS/Email/Push)"
+  - "Kitchen workflow optimization"
+
+PAYMENT_PROCESSING:
+  - "Stripe webhooks for payment confirmations"
+  - "Interac e-Transfer integration for Canadian customers"
+  - "Failed payment handling and retry logic"
+  - "Invoice generation and tax calculations (HST/GST)"
+
+## Real-Time Features
+SOCKET_EVENTS:
+  - "order_status_updated"
+  - "delivery_location_updated" 
+  - "payment_processed"
+  - "meal_availability_changed"
+  - "kitchen_notification"
+
+NOTIFICATION_TYPES:
+  - "Order confirmations"
+  - "Delivery tracking updates"
+  - "Payment receipts"
+  - "Subscription renewals"
+  - "Promotional offers"
+
+## Development Workflow
+FEATURE_DEVELOPMENT:
+  1. "Write failing tests first"
+  2. "Implement minimum viable feature"
+  3. "Refactor for performance and readability"
+  4. "Update documentation"
+  5. "Add feature flag if needed"
+
+COMMIT_STANDARDS: "Conventional Commits (feat:, fix:, docs:, etc.)"
+BRANCH_STRATEGY: "Git Flow with feature branches"
+CODE_REVIEW: "Required for all PRs with automated checks"
+
+## Performance Requirements
+WEB_VITALS:
+  - "LCP < 2.5 seconds"
+  - "FID < 100 milliseconds"
+  - "CLS < 0.1"
+
+MOBILE_PERFORMANCE:
+  - "App launch time < 3 seconds"
+  - "Offline capability for viewing menus"
+  - "Background sync for order updates"
+
+API_PERFORMANCE:
+  - "Response time < 200ms for CRUD operations"
+  - "Database query optimization with indexes"
+  - "Caching strategy for frequently accessed data"
+
+## Deployment Configuration
+ENVIRONMENTS: ["Development", "Staging", "Production"]
+CI_CD_PIPELINE: "GitHub Actions with automated testing"
+MONITORING: "Sentry for error tracking + Prometheus for metrics"
+BACKUP_STRATEGY: "Daily database backups with 30-day retention"
+
+## Canadian Business Compliance
+TAX_HANDLING: "HST/GST calculation based on province"
+PRIVACY_LAWS: "PIPEDA compliance for customer data"
+PAYMENT_REGULATIONS: "PCI DSS compliance for credit card processing"
+FOOD_SAFETY: "Health Canada guidelines integration"
+
+## Mobile App Specific Rules
+OFFLINE_SUPPORT: "Cache menu data and allow order queuing"
+PUSH_NOTIFICATIONS: "Order updates and promotional messages"
+BIOMETRIC_AUTH: "FaceID/TouchID for quick login"
+LOCATION_SERVICES: "Delivery tracking and address verification"
+CAMERA_INTEGRATION: "QR code scanning for meal pickup"
+
+## Kitchen Staff Features  
+KITCHEN_DASHBOARD: "Real-time order queue with preparation times"
+INVENTORY_MANAGEMENT: "Track ingredient levels and auto-reorder alerts"
+MEAL_PREP_TRACKING: "Mark meals as prepared and ready for delivery"
+STAFF_SCHEDULING: "Assign kitchen staff to specific meal preparations"
+
+## Quality Assurance
+TESTING_REQUIREMENTS:
+  - "Unit tests for all business logic (80% coverage)"
+  - "Integration tests for API endpoints"
+  - "E2E tests for critical user journeys"
+  - "Performance testing for high-load scenarios"
+  - "Security testing for authentication and payments"
+
+ACCESSIBILITY_TESTING:
+  - "Screen reader compatibility"
+  - "Keyboard navigation support"
+  - "Color contrast validation"
+  - "Mobile accessibility guidelines"
+
+## Success Metrics
+CUSTOMER_METRICS:
+  - "User acquisition rate"
+  - "Subscription retention rate"
+  - "Average order value"
+  - "Customer satisfaction scores"
+
+OPERATIONAL_METRICS:
+  - "Order fulfillment time"
+  - "Delivery success rate"
+  - "Kitchen efficiency metrics"
+  - "Payment processing success rate"
+
+TECHNICAL_METRICS:
+  - "API response times"
+  - "Error rates and uptime"
+  - "Mobile app crash rates"
+  - "Database query performance"
+
+---
+This configuration ensures Warp AI understands the full context of Pajis Kitchen's tiffin service platform and can provide contextually appropriate development assistance.

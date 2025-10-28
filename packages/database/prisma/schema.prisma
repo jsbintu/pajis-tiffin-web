@@ -1,0 +1,325 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Enums
+enum PlanDuration {
+  WEEKLY
+  MONTHLY
+}
+
+enum FamilySize {
+  SINGLE
+  COUPLE
+  FAMILY
+}
+
+enum ServingSize {
+  REGULAR
+  LARGE
+}
+
+enum DietType {
+  VEG
+  NON_VEG
+}
+
+enum AddonUnit {
+  PER_MEAL
+  PER_DELIVERY_DAY
+  PER_WEEK
+}
+
+enum Role {
+  CUSTOMER
+  KITCHEN_STAFF
+  DELIVERY
+  ADMIN
+}
+
+// Core minimal models (for relations)
+model User {
+  id        String   @id @default(cuid())
+  email     String?  @unique
+  name      String?
+  password  String?  // Hashed password for email/password authentication
+  emailVerified Boolean @default(false)
+  role      Role     @default(CUSTOMER)
+  stripeCustomerId   String? @unique
+  braintreeCustomerId String? @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // NextAuth relations
+  accounts   Account[]
+  sessions   Session[]
+
+  subscriptions Subscription[]
+  addresses     Address[]
+}
+
+model Account {
+  id                String   @id @default(cuid())
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?  @db.Text
+  access_token      String?  @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?  @db.Text
+  session_state     String?
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String
+  expires      DateTime
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revoked   Boolean  @default(false)
+
+  @@index([userId])
+  @@index([token])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  email     String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  used      Boolean  @default(false)
+
+  @@index([userId])
+  @@index([token])
+  @@index([email])
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  email     String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  verified  Boolean  @default(false)
+
+  @@index([userId])
+  @@index([token])
+  @@index([email])
+}
+
+model Address {
+  id          String   @id @default(cuid())
+  user        User?    @relation(fields: [userId], references: [id])
+  userId      String?
+  label       String?
+  street      String
+  city        String
+  province    String
+  postalCode  String
+  coordinates Json?
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  subscriptions Subscription[]
+}
+
+// Subscription Catalog
+model SubscriptionPlan {
+  id             String        @id @default(cuid())
+  code           String        @unique
+  duration       PlanDuration
+  baseInclusions Json          // e.g., { rotis: 5, riceGrams: 200, mainsTotalOz: 24, raitaOz: 4 }
+  raitaIncluded  Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+
+  variants       PlanVariant[]
+}
+
+model PlanVariant {
+  id                String           @id @default(cuid())
+  plan              SubscriptionPlan @relation(fields: [planId], references: [id])
+  planId            String
+  family            FamilySize
+  serving           ServingSize
+  diet              DietType
+  daysPerWeek       Int              @default(5)
+  saturdayAvailable Boolean          @default(true)
+  basePriceCad      Decimal          @db.Decimal(10,2)
+
+  addons        PlanAddon[]
+  subscriptions Subscription[]
+
+  @@unique([planId, family, serving, diet, daysPerWeek])
+}
+
+model AddonType {
+  id              String    @id @default(cuid())
+  key             String    @unique
+  description     String?
+  unit            AddonUnit
+  defaultPriceCad Decimal   @db.Decimal(10,2)
+
+  planAddons         PlanAddon[]
+  subscriptionAddons SubscriptionAddon[]
+}
+
+model PlanAddon {
+  id          String     @id @default(cuid())
+  variant     PlanVariant @relation(fields: [variantId], references: [id])
+  variantId   String
+  addonType   AddonType   @relation(fields: [addonTypeId], references: [id])
+  addonTypeId String
+  priceCad    Decimal     @db.Decimal(10,2)
+
+  @@unique([variantId, addonTypeId])
+}
+
+model Subscription {
+  id               String      @id @default(cuid())
+  user             User        @relation(fields: [userId], references: [id])
+  userId           String
+  planVariant      PlanVariant @relation(fields: [planVariantId], references: [id])
+  planVariantId    String
+  startDate        DateTime
+  endDate          DateTime?
+  nextBillingAt    DateTime?
+  isActive         Boolean     @default(true)
+  isPaused         Boolean     @default(false)
+  isPastDue        Boolean     @default(false)
+  dunningAttempts  Int         @default(0)
+  pastDueSince     DateTime?
+  pausedUntil      DateTime?
+  deliveryAddress  Address?    @relation(fields: [deliveryAddressId], references: [id])
+  deliveryAddressId String?
+  notes            String?
+  pendingChanges   Json?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  addons           SubscriptionAddon[]
+  orders           Order[]
+  payments         Payment[]
+  auditLogs        SubscriptionAudit[]
+
+  @@index([nextBillingAt])
+}
+
+// Minimal order for future linkage
+model Order {
+  id          String   @id @default(cuid())
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id])
+  subscriptionId String?
+  status      String   @default("PENDING")
+  totalCad    Decimal  @db.Decimal(10,2)
+  taxCad      Decimal  @db.Decimal(10,2) @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model SubscriptionAddon {
+  id              String       @id @default(cuid())
+  subscription    Subscription @relation(fields: [subscriptionId], references: [id])
+  subscriptionId  String
+  addonType       AddonType    @relation(fields: [addonTypeId], references: [id])
+  addonTypeId     String
+  quantity        Int          @default(1)
+}
+
+model Payment {
+  id              String    @id @default(cuid())
+  subscription    Subscription? @relation(fields: [subscriptionId], references: [id])
+  subscriptionId  String?
+  provider        String
+  status          String
+  amountCad       Decimal   @db.Decimal(10,2)
+  externalId      String?   // External transaction id
+  metadata        Json?
+  createdAt       DateTime  @default(now())
+
+  @@index([subscriptionId])
+}
+
+model SubscriptionAudit {
+  id              String   @id @default(cuid())
+  subscription    Subscription @relation(fields: [subscriptionId], references: [id])
+  subscriptionId  String
+  action          String
+  data            Json?
+  createdAt       DateTime @default(now())
+
+  @@index([subscriptionId, createdAt])
+}
+
+// Menu Management
+enum MealCategory {
+  VEGETARIAN
+  NON_VEGETARIAN
+  DESSERT
+  SNACK
+  BEVERAGE
+}
+
+enum SpiceLevel {
+  MILD
+  MEDIUM
+  SPICY
+  EXTRA_SPICY
+}
+
+model Meal {
+  id              String        @id @default(cuid())
+  name            String
+  nameHindi       String?
+  description     String        @db.Text
+  category        MealCategory
+  dietType        DietType
+  spiceLevel      SpiceLevel    @default(MEDIUM)
+  imageUrl        String?
+  ingredients     String[]      @default([])
+  allergens       String[]      @default([])
+  calories        Int?
+  protein         Int?          // in grams
+  carbs           Int?          // in grams
+  fat             Int?          // in grams
+  isAvailable     Boolean       @default(true)
+  isPopular       Boolean       @default(false)
+  isSeasonal      Boolean       @default(false)
+  prepTimeMinutes Int           @default(30)
+  servingSize     String?       // e.g., "1 bowl", "2 pieces"
+  tags            String[]      @default([])
+  displayOrder    Int           @default(0)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([category, dietType])
+  @@index([isAvailable, isPopular])
+}
